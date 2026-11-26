@@ -6,12 +6,14 @@ import {
   validateStaticVariables,
 } from "@/lib/messaging/template-variable-schema"
 import { isValidE164Phone, normalizePhoneToE164 } from "@/lib/phone"
+import type { ApiMessageSource } from "@/lib/messaging/api-message-context"
 import { formatTwilioError } from "@/lib/twilio-errors"
 
 export async function sendTemplateMessageToPhone(
   rawPhone: string,
   templateId: number,
-  contentVariables: Record<string, string>
+  contentVariables: Record<string, string>,
+  apiSource?: ApiMessageSource
 ) {
   if (!isTwilioConfigured()) {
     return {
@@ -54,6 +56,8 @@ export async function sendTemplateMessageToPhone(
       templateId: template.id,
       employeeId: null,
       recipientPhone: phone,
+      apiApplicationId: apiSource?.apiApplicationId,
+      apiEndpoint: apiSource?.apiEndpoint,
       status: "queued",
       contentVariables: JSON.stringify(contentVariables),
     },

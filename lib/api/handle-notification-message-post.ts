@@ -5,6 +5,7 @@ import {
   getNotificationContentSidFromEnv,
   getNotificationTemplateIdFromEnv,
 } from "@/lib/env"
+import { API_MESSAGE_ENDPOINTS } from "@/lib/messaging/api-message-context"
 import { resolveNotificationTemplateId } from "@/lib/messaging/resolve-notification-template"
 import { sendNotificationToPhone } from "@/lib/messaging/send-notification-to-phone"
 
@@ -92,7 +93,10 @@ export async function handleNotificationMessagePost(request: NextRequest) {
     )
   }
 
-  const result = await sendNotificationToPhone(phone, text, templateId)
+  const result = await sendNotificationToPhone(phone, text, templateId, {
+    apiApplicationId: authResult.application.id,
+    apiEndpoint: API_MESSAGE_ENDPOINTS.notification,
+  })
 
   if (result.error) {
     return NextResponse.json({ error: result.error }, { status: 400 })

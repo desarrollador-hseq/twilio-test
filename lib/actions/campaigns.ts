@@ -19,6 +19,7 @@ import {
   schemaHasMediaVariable,
   validateStaticVariables,
 } from "@/lib/messaging/template-variable-schema"
+import type { ApiMessageSource } from "@/lib/messaging/api-message-context"
 import { syncMissingTwilioMessageErrors } from "@/lib/messaging/sync-message-errors"
 import { uploadCampaignMedia } from "@/lib/storage/spaces"
 
@@ -389,7 +390,8 @@ export async function launchCampaign(campaignId: number) {
 export async function sendIndividualMessage(
   employeeId: number,
   templateId: number,
-  staticOverrides: Record<string, string> = {}
+  staticOverrides: Record<string, string> = {},
+  apiSource?: ApiMessageSource
 ) {
   if (!isTwilioConfigured()) {
     return { error: "Twilio no está configurado. Revisa las variables de entorno." }
@@ -458,6 +460,9 @@ export async function sendIndividualMessage(
     data: {
       employeeId: employee.id,
       templateId: template.id,
+      recipientPhone: apiSource ? employee.mobilePhone : undefined,
+      apiApplicationId: apiSource?.apiApplicationId,
+      apiEndpoint: apiSource?.apiEndpoint,
       status: "queued",
       contentVariables: contentVariables
         ? JSON.stringify(contentVariables)

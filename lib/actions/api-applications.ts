@@ -9,7 +9,67 @@ import {
   hashApiApplicationToken,
 } from "@/lib/api/api-application-token"
 import { assertAdminAction } from "@/lib/auth/require-admin"
+import {
+  API_INTEGRATION_MESSAGES_PAGE_SIZE,
+  type ApiIntegrationMessagesFilters,
+  buildApiIntegrationMessagesWhere,
+} from "@/lib/integrations/api-messages-list-query"
 import { prisma } from "@/lib/prisma"
+
+const apiMessageInclude = {
+  apiApplication: { select: { name: true } },
+  template: { select: { friendlyName: true } },
+  employee: {
+    select: { firstName: true, lastName: true, mobilePhone: true },
+  },
+} as const
+
+export async function getApiIntegrationMessagesPage(
+  filters: ApiIntegrationMessagesFilters
+) {
+  const admin = await assertAdminAction()
+  if ("error" in admin) {
+    return {
+      items: [],
+      total: 0,
+      page: 1,
+      pageSize: API_INTEGRATION_MESSAGES_PAGE_SIZE,
+      totalPages: 0,
+    }
+  }
+
+  const where = buildApiIntegrationMessagesWhere(filters)
+  const pageSize = API_INTEGRATION_MESSAGES_PAGE_SIZE
+
+  const total = await prisma.message.count({ where })
+  const totalPages = total === 0 ? 0 : Math.ceil(total / pageSize)
+  const page = totalPages > 0 ? Math.min(filters.page, totalPages) : 1
+  const skip = (page - 1) * pageSize
+
+  const items = await prisma.message.findMany({
+    where,
+    orderBy: { createdAt: "desc" },
+    skip,
+    take: pageSize,
+    include: apiMessageInclude,
+  })
+
+  return {
+    items,
+    total,
+    page,
+    pageSize,
+    totalPages,
+  }
+}
+
+export type ApiIntegrationMessageRow = Awaited<
+  ReturnType<typeof getApiIntegrationMessagesPage>
+>["items"][number]
+
+export type ApiIntegrationMessagesPage = Awaited<
+  ReturnType<typeof getApiIntegrationMessagesPage>
+>
 
 export async function getApiApplications() {
   const admin = await assertAdminAction()

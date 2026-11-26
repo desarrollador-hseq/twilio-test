@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 
 import { authenticateMessagesApiRequest } from "@/lib/api/messages-api-auth"
 import { sendIndividualMessage } from "@/lib/actions/campaigns"
+import { API_MESSAGE_ENDPOINTS } from "@/lib/messaging/api-message-context"
 
 export async function POST(request: NextRequest) {
   const authResult = await authenticateMessagesApiRequest(request)
@@ -37,7 +38,11 @@ export async function POST(request: NextRequest) {
   const result = await sendIndividualMessage(
     body.employeeId,
     body.templateId,
-    staticOverrides
+    staticOverrides,
+    {
+      apiApplicationId: authResult.application.id,
+      apiEndpoint: API_MESSAGE_ENDPOINTS.send,
+    }
   )
 
   if (result.error) {

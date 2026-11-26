@@ -5,6 +5,7 @@ import {
   getDetailedNotificationContentSidFromEnv,
   getDetailedNotificationTemplateIdFromEnv,
 } from "@/lib/env"
+import { API_MESSAGE_ENDPOINTS } from "@/lib/messaging/api-message-context"
 import {
   buildDetailedNotificationContentVariables,
   resolveDetailedNotificationTemplateId,
@@ -125,7 +126,11 @@ export async function handleDetailedNotificationMessagePost(
   const result = await sendTemplateMessageToPhone(
     phoneField.value,
     templateId,
-    contentVariables
+    contentVariables,
+    {
+      apiApplicationId: authResult.application.id,
+      apiEndpoint: API_MESSAGE_ENDPOINTS.hseqcloudNotificationDetail,
+    }
   )
 
   if (result.error) {
